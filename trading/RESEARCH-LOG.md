@@ -2073,3 +2073,118 @@ trade is a win if it makes $500 and a loss if it loses $250. The record continue
 trades / -$357.08 at these settings — nothing about the past is restated. If the forward
 expectancy after ten trades is worse than the measured +$30.63, the trigger is written: cut
 the ceiling before touching the entry.
+
+## 2026-12-03 (xxiv) — the tier list, re-measured on 11 years of 1-minute NQ, and the one effect that survived
+
+**Asked:** implement what the video describes — fifty ranked strategies, S tier being two
+opening-range breakouts, six of fifty green in both halves on seven years of 5-minute NQ —
+and do not stop until several are backtested and profitable.
+
+**What was available.** The repo held 49 sessions of ES 5-minute bars. That cannot answer the
+question, so a real dataset was found: `mdelcristo/NQ-F_1min_OHLCV_Parquet`, MIT-licensed
+1-minute NQ continuous front month, 2015-2025, on Hugging Face. Eleven years, **2,720
+regular-hours sessions**, converted once to CSV with a throwaway pyarrow venv; the analysis
+code is stdlib only, as the rest of this repo is. Sessions are built in New York time.
+
+**Fill model.** Entry at the open of the bar after the signal, or at the stop/limit level the
+order would actually rest at; stop-first whenever one bar holds both; time exit 15:55 ET;
+$1.24 commission per side and one tick of slippage per side ($3.48 a round trip on MNQ).
+Every rule was then run twice, once on 2019-2025 (the video's own sample) and once on
+2015-2018, which the video never saw.
+
+**Three bugs, all of which manufactured profit.**
+
+1. *First-candle breakout, look-ahead.* The long was tested over the whole session and the
+   short only if the long never filled, so a short existed only on days where the opening high
+   was never revisited — the future chose the side. It produced 404 short trades at a **92.1%
+   win rate and +$156 a trade**, and it was the entire +$40,509 "edge". Corrected so the first
+   side to break wins, the same rule is **-$3.89 a trade over 2,711 trades**.
+2. *Fair value gap, inverted stop.* For bearish gaps the stop was placed on the winning side,
+   so 855 of 926 "stops" were booked as wins: 68.7% win at 2R. Rebuilt with an explicit gap
+   zone and a resting limit at the near edge, it is **+$0.48 a trade and negative at two ticks
+   of slippage**.
+3. *Stale stops.* Gap-and-go, the first-candle direction rule and three-soldiers could enter
+   at a price already through their stop. `valid_setup()` now refuses the trade, and `trade()`
+   raises if a stop is ever on the winning side again, which is how bug 2 was caught.
+   The eval walk also had the floor wrong (it breached on a loss of any size); a $1,000
+   trailing floor starts $1,000 *under* the balance.
+
+**The tier list, measured.** Dollars per trade, one MNQ, costs in, stop-first fills.
+
+| strategy | 2019-2025 | 2015-2018 | both halves (19-25) | alpha vs same-side null | p |
+|---|---|---|---|---|---|
+| first candle, 10R | +3.12 | +0.22 | green | +12.54 | 0.06 |
+| first candle, hold to close | +5.03 | +0.11 | green | +13.26 | 0.05 |
+| first candle breakout, 2R | **-3.96** | -3.76 | no | -4.79 | 0.80 |
+| 15-min ORB, 2R | +7.53 | **-4.70** | no | +6.16 | 0.23 |
+| 30-min ORB, 2R | +10.02 | **-5.06** | no | -9.47 | 0.86 |
+| 15-min ORB, 2R, range filter | +9.38 | -1.93 | green | +0.95 | 0.47 |
+| three soldiers | +8.49 | -4.57 | green | +10.81 | 0.15 |
+| silver bullet (10-11 FVG) | +1.45 | -1.95 | no | +3.40 | 0.06 |
+| FVG retest | +1.90 | -1.85 | no | +3.46 | 0.03 |
+| RSI 30/70 | -5.88 | -4.11 | no | +0.49 | 0.41 |
+| VWAP 2-sigma fade | -5.65 | -2.62 | no | +8.34 | 0.02 |
+| Bollinger bounce | -3.40 | -3.67 | no | +6.78 | 0.03 |
+| liquidity sweep | -8.23 | -4.74 | no | -8.66 | 0.93 |
+
+The video's *ordering* reproduces: the opening-range family beats the indicator family, and
+the F tier loses most. But **on 2015-2018 every one of the twenty-five rules loses money
+except the two first-candle direction variants, which make +$0.22 and +$0.11 a trade.** The
+S tier is a property of the 2019+ sample, not of the rule. Its "green in both halves" test
+passed because both halves were inside the regime that made it work.
+
+**It is also a selection artifact, measured.** A 216-configuration ORB surface (range 5/15/30/60
+minutes x target 1/2/3R x entry cutoff 11:00/13:00/15:00 x opposite-side or half-range stop x
+no/tight/wide range filter) leaves **6 configurations green in both halves**. Under independent
+halves you would expect about a quarter of them, 54. The halves anti-correlate: a good first
+half predicts a bad second one. That is what 216 draws look like when there is no edge, and it
+is exactly the video's "6 of 50".
+
+**Volume and buyers/sellers, tested rather than assumed.** Relative volume at the opening range
+does not separate anything (15-min ORB: all +$2.90, rvol>1.2 +$2.43, rvol<0.8 +$2.08). The
+cumulative close-location delta at the break does (+$6.42 when it agrees with the break,
+-$11.17 when it disagrees), but the filtered rule is negative in 2015-2017, 2019, 2020 and
+2023, so the filter is a description of the break, not an edge on top of it.
+
+**The one thing that survived, and it is not in the tier list.** Buy the 15:55 close, sell the
+next 09:30 open — no signal, one hold a night, 2,719 nights:
+
+| hold | mean $/session | win% | total | years positive |
+|---|---|---|---|---|
+| close to open (overnight) | **+5.55** | 54.5 | +$15,083 | 8 of 11 |
+| open to close (intraday) | +1.56 | 53.3 | +$4,230 | — |
+| first hour (09:30-10:30) | **-1.63** | 49.7 | -$4,433 | — |
+| last hour (15:00-15:55) | **-5.23** | 47.8 | -$13,752 | — |
+
+Two pre-registered refinements, on the same data and reported with their weaknesses: take the
+hold only when the prior session's range is at or below its trailing 60-session median
+(**70.3% pass / 29.7% breach**), and add a protective stop at 0.75 x the daily ATR, resolved on
+the overnight tape (**73.1% pass / 26.9% breach, +$7.03 a night, 53.2% win**). Its halves are
++$1.37 and +$12.69 — the second decade carries it — and its median is **104 sessions** to
+target.
+
+**Against the live leg.** ES prior-low at the $250 ceiling: 64.6% pass, **18.7%** breach, 58-session
+median, +$30.63 a trade. The drift's pass rate is higher; its breach is 8 points worse and it
+needs nearly twice as long, so under this evaluation's terms it is not an improvement. It is
+also one instrument and one data source. A daily-bar cross-check on ES and CL could not settle
+it: Yahoo's futures daily "open" is the 18:00 ET session start, a different window from 15:55
+to 09:30, and that measurement (ES close-to-open -$5.21 a day) is reported here only so it is
+not mistaken later for a confirmation.
+
+**Verdict — nothing adopted, and the tier list is closed.** The book stays one leg: ES
+prior-low, `max_stop_usd` 250, 2R, one micro. Four reasons, in order: the 2019-2025 numbers
+that look good do not survive 2015-2018; the alpha that survives a same-side null is under
+$2 a trade on the whole intraday family; the fills needed to make ORB look good are not fills
+this desk can get; and the only effect with a real prior — overnight drift — is slower and
+lumpier than the leg already trading.
+
+**Pre-registered for next week, one at a time.** (1) The ES 200-day trend filter already held
+from (xxiii), 67.8% pass / 12.0% breach. (2) The overnight drift as a *second* leg only if it
+holds on ES intraday data, which this repo still does not have beyond 60 days; adding a
+correlated long-index night hold to a long-index day leg is the same mistake (xxiii) retired
+two dip-buyers for.
+
+**What to watch.** The forward record is unchanged and continues from 27 trades / -$357.08.
+No intraday rule is traded. If a future entry claims an edge on this data, the first question
+is now standard: which side did the stop sit on, and did the rule know the rest of the session
+when it chose its direction.
