@@ -43,11 +43,11 @@
     },
     {
       "id": "forward-21",
-      "claim": "The live leg's forward record (22 settled trades) is uninformative: mean -$0.08, sd $176.72, t -0.00, and 262 trades are needed to detect +$30.63.",
+      "claim": "The live leg's forward record (23 settled trades) is uninformative: mean +$4.65, sd $178.13, t 0.13, and 266 trades are needed to detect +$30.63.",
       "script": "power.py",
-      "commit": null,
-      "status": "open",
-      "evidence": "power.py on desk/live-ledger-es-pdlow1-anygap-05atr-tp2.json. Commit filled in when this batch lands."
+      "commit": "5c44636",
+      "status": "held",
+      "evidence": "power.py on desk/live-ledger-es-pdlow1-anygap-05atr-tp2.json; RESEARCH-LOG (xxv)."
     },
     {
       "id": "cl-open-gap",

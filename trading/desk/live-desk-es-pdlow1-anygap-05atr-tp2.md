@@ -23,11 +23,11 @@ If the market gaps below the level, the limit fills at the open (better price); 
 
 ## Account
 
-- balance **$25,250.71** (+250.71 of the $1,250 target, 20%)
-- end-of-day floor $24,250.71 — room $1,000
-- this leg's best day $478 = 191% of its profit (limit 50%; the rule is measured on the whole account)
-- eligible at 50% only once profit reaches **$956** (best day $478 ÷ 0.50) — $705 more, unless a smaller best day is booked
-- status: **running**, 22 settled trades
+- balance **$25,106.98** (+106.98 of the $1,250 target, 9%)
+- end-of-day floor $24,250.71 — room $856
+- this leg's best day $478 = 447% of its profit (limit 50%; the rule is measured on the whole account)
+- eligible at 50% only once profit reaches **$956** (best day $478 ÷ 0.50) — $849 more, unless a smaller best day is booked
+- status: **running**, 23 settled trades
 - risk cap $300/trade, and a fixed $250 stop ceiling that narrows the stop instead of skipping the trade: 6 signals skipped, not resized
 - session lock $400: 0 orders stood down once the day had banked
 
@@ -57,8 +57,9 @@ If the market gaps below the level, the limit fills at the open (better price); 
 | 2026-11-05 | — | $-277.12 | $-169.33 |
 | 2026-11-25 | — | $+250.02 | $+80.69 |
 | 2026-12-03 | — | $+170.02 | $+250.71 |
+| 2026-12-04 | — | $-143.73 | $+106.98 |
 
-- best session $+477.97, average $+11.40/session
+- best session $+477.97, average $+4.65/session
 - your rubric: **rework it** (>= $500 keep, >= $200 a day keep and tweak, below that rework)
 - stand-down at -$350/session: not hit
 
@@ -88,5 +89,6 @@ If the market gaps below the level, the limit fills at the open (better price); 
 | 2026-11-05 | 7490.00 | 7435.57 | 7598.86 | $272 | loss | $-277.12 |
 | 2026-11-25 | 7144.75 | 7094.75 | 7244.75 | $250 | win | $+250.02 |
 | 2026-12-03 | 7380.50 | 7330.50 | 7480.50 | $250 | win | $+170.02 |
+| 2026-12-04 | 7315.50 | 7265.50 | 7415.50 | $250 | loss | $-143.73 |
 
-22 trades, 55% win, $+11.40/trade. Break-even on this book is 33.3% — below that, more trades lose money.
+23 trades, 52% win, $+4.65/trade. Break-even on this book is 33.3% — below that, more trades lose money.
