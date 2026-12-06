@@ -67,6 +67,9 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "nq1m"
+# Which contract's minutes to load. The lab was NQ-only; ES intraday, once accepted by
+# data_acq.py, is the same schema in its own directory, so the pattern is a flag.
+PATTERN = "NQ_1min_*.csv"
 OUT = ROOT / "desk" / "nq-lab.md"
 
 ET = ZoneInfo("America/New_York")
@@ -117,7 +120,7 @@ def _f(x) -> float:
 
 def load_sessions(paths=None, start=None, end=None) -> OrderedDict:
     """Build RTH sessions from 1-minute UTC CSVs. Ordered by date."""
-    paths = paths or sorted(glob.glob(str(DATA / "NQ_1min_*.csv")))
+    paths = paths or sorted(glob.glob(str(DATA / PATTERN)))
     if not paths:
         raise SystemExit(f"no 1-minute files in {DATA} - see the module docstring")
     raw = OrderedDict()
@@ -1265,7 +1268,7 @@ def load_nights(start=None, end=None):
     stops being an assumption.
     """
     nights, cur = OrderedDict(), []
-    files = sorted(glob.glob(str(DATA / "NQ_1min_*.csv")))
+    files = sorted(glob.glob(str(DATA / PATTERN)))
     bars = []
     for path in files:
         with open(path, newline="") as fh:
@@ -1560,7 +1563,15 @@ def main(argv=None):
                     help="eval walk on the overnight drift at 1-3 micros")
     ap.add_argument("--drift-stop", action="store_true",
                     help="overnight hold with a protective stop on the night tape")
+    ap.add_argument("--data", help="directory of 1-minute CSVs (default data/nq1m)")
+    ap.add_argument("--pattern", default="NQ_1min_*.csv",
+                    help="filename glob inside --data (default NQ_1min_*.csv)")
     args = ap.parse_args(argv)
+    if args.data or args.pattern != "NQ_1min_*.csv":
+        global DATA, PATTERN
+        if args.data:
+            DATA = Path(args.data)
+        PATTERN = args.pattern
     if args.slip is not None:
         global SLIP_TICKS
         SLIP_TICKS = args.slip

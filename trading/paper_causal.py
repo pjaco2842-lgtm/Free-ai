@@ -33,6 +33,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import edge_causal as E
+import ledger_chain as CHAIN
 
 ROOT = Path(__file__).resolve().parent
 DESK = ROOT / "desk"
@@ -502,6 +503,15 @@ def run_leg(leg: dict, args, multi: bool, day_profit: dict | None = None) -> Non
         sp.write_text(json.dumps(state, indent=2) + "\n")
         out.write_text(report(leg, state, o, []))
         print(f"\n  {leg['id']}: {len(fresh)} settled, wrote {sp.name} and {out.name}")
+        # Telemetry and the hash chain sit next to the ledger, not inside it: the ledger
+        # stays the record, the chain proves it was not edited after settlement.
+        if fresh:
+            n = CHAIN.append_trades(leg["id"], fresh,
+                                    CHAIN.telemetry(leg["symbol"], leg))
+            v = CHAIN.verify()
+            print(f"  {leg['id']}: {n} trade(s) chained; chain "
+                  + ("verifies" if v["ok"] else
+                     f"BROKEN at row {v['broken_at']} — {v['reason']}"))
 
 
 def book_day_profit(book: list[dict]) -> dict[str, float]:

@@ -1,0 +1,109 @@
+{
+  "_note": "Every number the desk quotes, with the script that produces it and the commit it was produced at. Status: held (reproduced by the named script at the named commit), superseded (true when measured, replaced by a later measurement), retracted (wrong; the method had a bug), open (no script reproduces it yet). Verify with `python3 claims.py`.",
+  "claims": [
+    {
+      "id": "live-leg",
+      "claim": "ES prior-low, 0.5 ATR stop with a $250 ceiling, 2R, one micro: 64.6% pass, 18.7% breach, 58-session median, +$30.63/trade on 2023+.",
+      "script": "risknorm.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "risknorm.py per-leg table; nq_lab.py surface. The figure the live book's `measured` block quotes."
+    },
+    {
+      "id": "es-200d",
+      "claim": "The ES prior-low leg with a 200-day trend filter: 67.8% pass, 12.0% breach. Pre-registered, not traded.",
+      "script": "risknorm.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "risknorm.py regime-filter table; held from RESEARCH-LOG (xxiii)."
+    },
+    {
+      "id": "drift",
+      "claim": "NQ overnight drift, buy 15:55 sell 09:30: +$5.55/night, 54.5% win, +$15,083, 8 of 11 years positive, 2,719 nights.",
+      "script": "nq_lab.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "nq_lab.py --overnight on 1-minute NQ 2015-2025; RESEARCH-LOG (xxiv)."
+    },
+    {
+      "id": "drift-stop",
+      "claim": "Drift with a 0.75 ATR overnight stop: 73.1% pass, 26.9% breach, 104-session median, +$7.03/night, 53.2% win.",
+      "script": "drift.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "drift.py --drift-stop. Not adopted: 8 points breachier and nearly twice as slow as the live leg."
+    },
+    {
+      "id": "consistency-50",
+      "claim": "This LucidFlex 25K account carries the 50% consistency add-on, not the standard 40%.",
+      "script": "account.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "Owner verified on the dashboard 2026-11-07; desk/account.json. Measurements before that date used 40% and are conservative."
+    },
+    {
+      "id": "forward-21",
+      "claim": "The live leg's forward record (22 settled trades) is uninformative: mean -$0.08, sd $176.72, t -0.00, and 262 trades are needed to detect +$30.63.",
+      "script": "power.py",
+      "commit": null,
+      "status": "open",
+      "evidence": "power.py on desk/live-ledger-es-pdlow1-anygap-05atr-tp2.json. Commit filled in when this batch lands."
+    },
+    {
+      "id": "cl-open-gap",
+      "claim": "The CL open-gap leg's forward record is -$38.13/trade over 13 trades; retired 2026-11-22.",
+      "script": "paper_causal.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "desk/live-ledger-cl-open-gap-05atr-tp3.json; book entry `retired`."
+    },
+    {
+      "id": "gc-leg",
+      "claim": "GC prior-low produced 0 fills in 18 forward sessions, and ES+GC fails consistency (46.2% pass, 39.3% breach).",
+      "script": "risknorm.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "risknorm.py book table (B ES+GC); desk/live-ledger-gc-*.json."
+    },
+    {
+      "id": "cap300",
+      "claim": "The $300 stop cap raises pass 53.7% -> 62.1% and cuts breach 45.2% -> 36.4%.",
+      "script": "riskcap.py",
+      "commit": "31160d0",
+      "status": "superseded",
+      "evidence": "Measured under the 40% rule; re-measured under the account's real 50% add-on in RESEARCH-LOG (xx). The direction held, the exact numbers did not."
+    },
+    {
+      "id": "old-pass-78",
+      "claim": "The old book passed 78-80% of the time.",
+      "script": "mine26k.py",
+      "commit": null,
+      "status": "retracted",
+      "evidence": "The old engine could book a target that traded before a limit filled; RESEARCH-LOG (o). edge_causal.py --selftest reproduces the bug."
+    },
+    {
+      "id": "first-candle",
+      "claim": "A first-candle-direction short fired 404 times at a 92.1% win rate.",
+      "script": "nq_lab.py",
+      "commit": "31160d0",
+      "status": "retracted",
+      "evidence": "Look-ahead on the first candle; corrected to -$3.89/trade. RESEARCH-LOG (xxiv)."
+    },
+    {
+      "id": "video-tier",
+      "claim": "The video tier list's S-tier rules are green in both halves of the sample.",
+      "script": "video_sweep.py",
+      "commit": "31160d0",
+      "status": "retracted",
+      "evidence": "6 of 216 ORB configs green in both halves against ~54 expected by chance; halves anti-correlate. RESEARCH-LOG (xxiv)."
+    },
+    {
+      "id": "orb-both-halves",
+      "claim": "6 of 216 ORB configurations are green in both halves of the NQ sample, against about 54 expected under no edge.",
+      "script": "nq_lab.py",
+      "commit": "31160d0",
+      "status": "held",
+      "evidence": "nq_lab.py --surface on 1-minute NQ, 2015-2025."
+    }
+  ]
+}

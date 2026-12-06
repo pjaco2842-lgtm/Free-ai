@@ -2188,3 +2188,78 @@ two dip-buyers for.
 No intraday rule is traded. If a future entry claims an edge on this data, the first question
 is now standard: which side did the stop sit on, and did the rule know the rest of the session
 when it chose its direction.
+
+---
+
+## 2026-12-06 (xxv) — the follow-up list, built: twelve tools, and what they found
+
+The previous entry ended with twelve ranked follow-ups that nobody had started. All
+twelve exist now as scripts, each with `--selftest`, and each wrote its own report under
+`desk/`. Nothing about the traded book changed except two written rules (the stopping rule
+and the size ratchet) and the records around it.
+
+### What each one is, and the number it produced
+
+| # | tool | what it answers | result |
+|---|---|---|---|
+| 1 | `power.py` | how many trades before a verdict is possible | 22 settled trades, mean -$0.08, sd $176.72; **262** trades needed to detect +$30.63/trade. The written "cut after ten" trigger is withdrawn. |
+| 2 | `shadow.py` + `desk/shadow-book.json` | the pre-registered variants, settled with the same engine | tp1 32.4% pass / 58.2% breach; tp15 54.1% / 38.5%; **tp2 63.1% / 20.8%** (live); tp3 56.5% / 10.7% but 21% consistency failures; 2-day low 57.4% / **3.1%** at 110 median sessions. |
+| 3 | `fill_audit.py` | does the leg need a touch or a trade-through to fill | ES: 455 touch fills 63.1% pass / 20.8% breach vs 451 trade-through fills 62.2% / **27.3%**. Only 11 of 1,096 fills (1.0%) exist only on a touch, but the *breach* rate moves 6.5 points. NQ: 4 fills (0.4%), no difference. |
+| 4 | `sizer.py` | how many micros the floor room can carry | room $890: 3 micros survive outright, 2 leave a stop in reserve; the ratchet holds at **1 micro** (needs $1,500 of room, 50 trades, and a positive lower CI). |
+| 5 | `exits_cons.py` | which exit clears the 50% rule most often | tp1 32.4% / 58.2% / $+8.02 a trade; tp15 54.1% / 38.5% / +$22.42; **tp2 63.1% / 20.8% / +$30.74**; tp3 56.5% / 10.7% / +$38.30; half-at-1R 27.9% / 71.3% / **-$10.21** (three sides of cost and a cut winner). |
+| 6 | `DATA-PLAN.md` + `data_acq.py` | get ES intraday, and refuse a bad file | the plan names five sources and the acceptance gates; the validator checks header, timestamps, duplicates, OHLC and length, and converts to the lab's schema. |
+| 7 | `short_side.py` | the mirror of the live rule, never tested | NQ +$4.65/trade but **alpha -$8.12** against weekday-matched random shorts (t -0.85); ES -$2.32, alpha -$2.64 (t -0.38). 35% and 26% pass. **The short side is closed with a number.** |
+| 8 | `events.py` | weekday, month edge, half sessions | nothing survives the multiple-comparisons screen: Monday +$46.54 over the mean (t 2.00, 67 trades), half sessions 5 trades at 100% (t 4.58, a small-sample artifact), the rest under 1. |
+| 9 | `ledger_chain.py` | is the ledger the one that was settled | 22 rows chained from a 2026-12-06 baseline, each carrying the bars' sha256, the last bar, the runner commit and the rule; `--verify` walks every link. |
+| 10 | `firm_check.py` | is the ticket legal under the firm's rules | all checks pass: one active leg, one micro, stop below entry, target above it at exactly 2R, risk $250 inside the $300 cap and the floor, consistency target reachable, daily stand-down set, ticket for the next session. |
+| 11 | `claims.py` + `CLAIMS.json` | every quoted number, its script, commit and status | 13 claims: 8 held, 1 superseded, 3 retracted, 1 open. Every named script exists and every named commit is in the repository. |
+| 12 | `postfunding.py` | the objective after funding | consistency is not the binding constraint once funded: tp3 reaches a $2,000 cushion 54.9% of the time at 17.5% breach, against tp2's 50.1% / 28.2%. The 2-micro ratchet after $1,000 doubles direction and moves tp2's breach 28.2% -> 45.3%. |
+
+### Three findings worth keeping
+
+**The consistency rule is not what the desk thought it was.** On 2023+ ES the 2R exit has
+**zero** consistency failures in the account walk; only a 3R target starts failing it (21%
+of reached accounts). What kills the account is the floor: 20.8% at 2R, 38.5% at 1.5R, 58.2%
+at 1R. The "consistency-first exit" idea was aimed at the wrong constraint. The exits that
+shrink the best day also shrink the profit that has to cover it, and they cut the winners
+that pay for the losses.
+
+**The fill assumption matters less per trade and more per breach.** Requiring a trade-through
+removes 1% of ES fills, but they are the fills that come from the weakest touches, and the
+walk's breach rate rises from 20.8% to 27.3%. The pass rate barely moves. In other words the
+optimism is not in the average trade, it is in which *sessions* count as traded.
+
+**Two variants now beat the live leg on one axis each, and neither is obviously better.**
+The 2-day low has a 3.1% breach rate — a sixth of the live leg's — but needs 110 sessions
+instead of 58. The 3R exit passes slightly less often but breaches half as much. Both are in
+the shadow book, not the live one: a variant replaces the leg only when it wins on pass
+*and* breach, and this book has one change at a time.
+
+### What was written into the book, and what was not
+
+- The book's legs are unchanged: one active leg, one micro, 0.5 ATR narrowed to $250, 2R.
+- Added to the live leg, both as policy text rather than as trades: `stopping_rule` (no
+  edge-based change before 262 trades; immediate stand-down for execution faults; retirement
+  only one-sided at the required sample) and `size_rule_ratchet` (room plus evidence, never
+  a hot streak).
+- The shadow book is a new file with four pre-registered variants and its own ledgers. It
+  is not read by the runner and cannot bank a session for the day lock.
+- `paper_causal.py` now chains each new settlement (telemetry + hash chain) and prints
+  whether the chain verifies. The ledger format is unchanged.
+
+### The forward record moved, honestly
+
+Settling through the last completed bar booked the 2026-12-03 session at **-$82.48**: the
+leg's balance is now $24,998.21, 22 settled trades, floor $24,107.79. The chain baseline of
+22 rows was written today; rows settled from here append to it.
+
+### Limits
+
+- The shadow, exit and fill comparisons are all daily-bar measurements of the same ES
+  history. They bound the queue question (item 3) but cannot settle it; `DATA-PLAN.md` is
+  the path to intraday bars.
+- `postfunding.py` uses $2,000 as the payout threshold because the firm's funded schedule
+  is not recorded in `account.json`; the number is the owner's to set, and the comparison
+  between exits does not depend on it.
+- `claims.py` verifies that the evidence exists, not that it still computes to the same
+  number; the reports under `desk/` are the recomputable part.

@@ -69,6 +69,8 @@
     "why_this_one": "It is the highest measured pass rate of any configuration whose order type can actually be placed (59%), it trades 0.18 times a session so it will actually fire, and a 2R target only needs 30.8% wins to break even rather than the 67.6% that 0.5R demanded.",
     "what_is_not_proven": "No daily-bar rule in this repo has a statistically separable edge once 3,584 configurations are corrected for and index drift is removed. The best surviving line earns $2.49 per session at one micro. This book is the best of a weak field, not a known winner.",
     "kill_rule": "Two consecutive full stops (-$350) or -$700 in a session: stop for the day and log it. A breach of the trailing floor ends the attempt, not the research.",
+  "stopping_rule": "power.py: no edge-based change before 262 settled trades (the n that detects +$30.63/trade at 80% power given this ledger's $180 standard deviation). Execution faults -- a missing or wrong stop, a fill outside the ticket, a settlement that does not reconcile -- stand the leg down the same day; that is not a statistical question. Retirement is one-sided: only when the 95% upper bound on the mean is below zero at that sample.",
+  "size_rule_ratchet": "sizer.py: hold one micro until floor room covers three stops at two micros and the 95% lower bound on the mean is above zero; cut to the room-implied size immediately if room falls below two stops. The last ten trades are never the reason to resize.",
     "contract": "MES",
     "risk_cap": 300,
     "book_review_2026_11_22": {
