@@ -102,6 +102,16 @@ def checks(account: dict, book: list[dict], leg: dict, o: dict, state: dict) -> 
     # 7. the ticket is for a session that has not happened yet
     add("ticket is for the next session", o["for_session"] > o["from_bar"],
         f"{o['for_session']} after bar {o['from_bar']}")
+
+    # 8. the account file describes the book that is actually traded. It said "PAUSED: no
+    # validated strategy" for a month while a leg was being settled, and nothing caught it
+    # because this check only compared the five rule fields above.
+    desk = account.get("desk", {})
+    book_file = str(desk.get("book_file", ""))
+    paused = "PAUSED" in str(desk.get("book", "")).upper()
+    add("account.json describes the live book", not paused,
+        "desk block still says PAUSED" if paused
+        else (f"book_file {book_file or 'not recorded'}"))
     return out
 
 
@@ -124,7 +134,8 @@ def render(leg: dict, o: dict, rows: list[dict]) -> str:
 def selftest() -> None:
     account = {"start_balance": 25000.0, "profit_target": 1250.0, "max_loss": 1000.0,
                "drawdown": {"locked_floor": 25100.0},
-               "consistency": {"rule": 0.5}}
+               "consistency": {"rule": 0.5},
+               "desk": {"book": "one active leg", "book_file": "desk/live-book.json"}}
     leg = {"id": "t", "symbol": "ES=F", "family": "limit_low", "n": 1, "stop": 0.5,
            "exit": "tp2", "gap": "any", "micros": 1, "resolution": "proven",
            "max_stop_usd": 250, "daily_stop_usd": 350}
@@ -134,6 +145,10 @@ def selftest() -> None:
     state = {"equity": 80.69, "peak_eod": 25107.79, "largest_day": 477.97}
     rows = checks(account, [dict(leg, active=True)], leg, o, state)
     assert all(r["ok"] for r in rows), [r for r in rows if not r["ok"]]
+    # a stale PAUSED desk block fails the run even when every rule field agrees
+    stale = dict(account, desk={"book": "PAUSED: no validated strategy"})
+    assert any(not r["ok"] and "describes" in r["check"]
+               for r in checks(stale, [dict(leg, active=True)], leg, o, state))
     # a missing stop is caught
     bad = dict(o, stop=7010.0)
     rows2 = checks(account, [dict(leg, active=True)], leg, bad, state)

@@ -6,11 +6,11 @@ Window: 2023-01-01 to the last completed bar. One micro, proven fills, $250 stop
 
 | book | exit | n | win | $/trade | net | best day | pass% | breach% | median sessions |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| es-pdlow1-anygap-05atr-tp2 | tp2 | 455 | 55% | $+30.74 | $+13,988 | $+495 | 63.1% | 20.8% | 58 |
-| es-shadow-tp15 | tp15 | 455 | 55% | $+22.42 | $+10,202 | $+370 | 54.1% | 38.5% | 61 |
-| es-shadow-tp1 | tp1 | 455 | 55% | $+8.02 | $+3,651 | $+245 | 32.4% | 58.2% | 66 |
-| es-shadow-tp3 | tp3 | 455 | 55% | $+38.30 | $+17,424 | $+745 | 56.5% | 10.7% | 54 |
-| es-shadow-pdlow2 | tp2 | 341 | 53% | $+32.93 | $+11,230 | $+495 | 57.4% | 3.1% | 110 |
+| es-pdlow1-anygap-05atr-tp2 | tp2 | 456 | 55% | $+30.91 | $+14,096 | $+495 | 63.1% | 20.7% | 58 |
+| es-shadow-tp15 | tp15 | 456 | 55% | $+22.06 | $+10,058 | $+370 | 54.0% | 38.5% | 61 |
+| es-shadow-tp1 | tp1 | 456 | 55% | $+7.69 | $+3,507 | $+245 | 32.4% | 58.1% | 66 |
+| es-shadow-tp3 | tp3 | 456 | 55% | $+37.90 | $+17,281 | $+745 | 56.5% | 10.7% | 54 |
+| es-shadow-pdlow2 | tp2 | 342 | 53% | $+32.42 | $+11,086 | $+495 | 57.4% | 3.1% | 110 |
 
 ## Hypotheses, written before the measurement
 

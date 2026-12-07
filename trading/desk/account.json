@@ -23,23 +23,36 @@
     "verified": "2026-11-07: the owner verified on the dashboard that this account carries the 50% consistency add-on, not the standard 40%. Everything measured before this date used 40% and is therefore stricter than the account, so its pass rates are conservative.",
     "cushion": "Lucid builds a small cushion into the add-on: a best day of $650 still passes at exactly $1,250 on a 25K. The desk models the plain formula (largest <= 50% of profit) and does not spend the cushion.",
     "applies_to": "evaluation only; the rule is dropped once funded",
-    "formula": "largest single day profit / account profit must be at or below the limit"
+    "formula": "largest single day profit / account profit must be at or below the limit",
+    "cushion_detail": {
+      "rule": "Lucid's 50% add-on carries a cushion that is a percentage of the day, not a fixed dollar amount.",
+      "observed": "Their own examples: a $650 day passes at $1,250 (52.0%) and $1,560 at $3,000 (52.0%).",
+      "implied": "about 2 percentage points, i.e. $25 of allowance at a $1,250 target.",
+      "checked": "2026-12-07, Lucid help centre article 12945805 and two independent summaries"
+    }
   },
   "desk": {
-    "book": "PAUSED: no validated strategy or standing order; the former ES rule remains in mined-book.json for historical inspection only.",
-    "risk_per_trade_pct": 1.6,
-    "max_open": 2,
-    "daily_stop": null,
+    "book": "One active paper leg: ES prior-session-low limit, 0.5 ATR stop narrowed to a $250 ceiling, 2R target, one micro. Short index for the whole book is desk/live-book.json.",
+    "book_file": "desk/live-book.json",
+    "dead_book_file": "desk/mined-book.json (retired by mine26k.py; historical inspection only)",
+    "risk_per_trade_pct": 1.0,
+    "max_open": 1,
+    "daily_stop": 350,
     "buffer_guard_stops": 2.4,
     "governor_halt_fraction": null,
     "governor_caution_fraction": null,
-    "book_file": "desk/mined-book.json (written by mine26k.py)",
-    "why": "Previous sweep and selection have execution-order and account simulation flaws; their metrics are unvalidated. See RESEARCH-LOG.md (o).",
-    "audit_status": "2026-10-31: prior book and all quoted pass/win metrics are unvalidated; automatic paper trading is paused. See trading/RESEARCH-LOG.md (o)."
+    "why": "The 2026-10-31 audit stood the mined book down. The current leg replaced it after risknorm.py re-measured the rule under the account's real 50% add-on (RESEARCH-LOG (xx)); nothing from the stranded sweep is traded.",
+    "audit_status": "2026-12-07: account.json now describes the traded book, not the paused one. firm_check.py fails the run if this block says PAUSED again."
   },
   "plan": {
     "now": "25K, paper only, until 2026-11-13",
     "next": "when the 25K account has banked its cushion, either buy a 50K or fund the same 25K to +$2,000 of cushion before adding risk",
     "why": "Keep the cushion or 50K idea for later consideration; earlier claims about strategy pass rates and account suitability require new validation."
+  },
+  "daily_loss_limit_observed": {
+    "value": 600,
+    "applies": "only if the Daily Loss Limit was switched on at checkout (25K)",
+    "source": "LucidFlex pricing/rules pages, checked 2026-12-07",
+    "note": "The desk's own daily stand-down is $350, which is tighter, so this limit cannot bind before the desk stops itself. Confirm the checkout setting."
   }
 }

@@ -8,3 +8,6 @@ trading/.cache/
 
 # 1-minute bars are 235MB and rebuildable: trading/nq1m_prepare.py
 trading/data/nq1m/
+
+# daily run log: append-only telemetry, not a record
+trading/desk/run.log

@@ -170,13 +170,19 @@ def score(day: dict[str, float], dates: list[str]) -> dict:
 
 def null_alpha(sym: str, fam: dict, stopk: float, exitname: str, resolution: str,
                policy: str, ceiling: float | None, draws: int = 100, seed: int = 11) -> dict:
-    """Rule mean minus weekday-matched random long entries at the open, same stop/target."""
+    """Rule mean minus weekday-matched random long entries at the open, same stop/target.
+
+    Pure stdlib on purpose. This used numpy, and this environment has no numpy, so the
+    drift null -- the promotion gate every shadow variant is supposed to clear -- was the
+    one function in the repo that could not run where the desk actually runs. `random`
+    with a fixed seed gives the same draw structure and reproduces across machines.
+    """
     import datetime as dt
-    import numpy as np
+    import random
     D = E.load_csv(str(ROOT / "data" / f"{sym.replace('=F', '')}_F_1d.csv"))
     pv, tick = E.SPECS[sym]["mult"], E.SPECS[sym]["tick"]
     tr, _ = trades_risk(sym, fam, stopk, exitname, resolution, policy, ceiling)
-    rule = np.array([t["usd"] for t in tr if t["d"] >= ERA])
+    rule = [t["usd"] for t in tr if t["d"] >= ERA]
     if len(rule) < 30:
         return {"n": len(rule), "alpha": 0.0, "t": 0.0}
     dow = [dt.date.fromisoformat(x).weekday() for x in D["d"]]
@@ -184,12 +190,12 @@ def null_alpha(sym: str, fam: dict, stopk: float, exitname: str, resolution: str
     for i in range(22, D["n"]):
         buckets.setdefault(dow[i], []).append(i)
     days = [dt.date.fromisoformat(t["d"]).weekday() for t in tr if t["d"] >= ERA]
-    rng = np.random.default_rng(seed)
-    means = np.empty(draws)
-    for b in range(draws):
+    rng = random.Random(seed)
+    means = []
+    for _b in range(draws):
         vals = []
         for k in days:
-            j = int(rng.choice(buckets[k]))
+            j = rng.choice(buckets[k])
             atr = D["atr"][j - 1]
             if atr <= 0:
                 continue
@@ -202,10 +208,12 @@ def null_alpha(sym: str, fam: dict, stopk: float, exitname: str, resolution: str
                             "proven", side=1)
             if p is not None:
                 vals.append(p)
-        means[b] = statistics.fmean(vals) if vals else 0.0
-    alpha = rule.mean() - means.mean()
-    return {"n": len(rule), "rule": rule.mean(), "null": means.mean(),
-            "alpha": alpha, "t": alpha / means.std(ddof=1) if means.std(ddof=1) else 0.0}
+        means.append(statistics.fmean(vals) if vals else 0.0)
+    rule_mean, mean_of_means = statistics.fmean(rule), statistics.fmean(means)
+    alpha = rule_mean - mean_of_means
+    sd = statistics.stdev(means) if len(means) > 1 else 0.0
+    return {"n": len(rule), "rule": rule_mean, "null": mean_of_means,
+            "alpha": alpha, "t": alpha / sd if sd else 0.0}
 
 
 def selftest() -> None:

@@ -1,7 +1,7 @@
 {
   "created": "2026-12-06T09:58:58Z",
   "book": "es-shadow-pdlow2",
-  "last": "2026-12-03",
+  "last": "2026-12-04",
   "ledger": [
     {
       "date": "2023-01-06",
@@ -4435,9 +4435,22 @@
       "usd": 108.77,
       "result": "win",
       "resolution": "proven"
+    },
+    {
+      "date": "2026-12-04",
+      "order": "buy limit 1 @ 7315.50",
+      "entry": 7315.5,
+      "micros": 1,
+      "side": "long",
+      "stop": 7265.5,
+      "target": 7415.5,
+      "risk": 250.0,
+      "usd": -143.73,
+      "result": "loss",
+      "resolution": "proven"
     }
   ],
-  "equity": 11229.83,
+  "equity": 11086.1,
   "peak_eod": 36229.83,
   "largest_day": 495.02,
   "passed": true,

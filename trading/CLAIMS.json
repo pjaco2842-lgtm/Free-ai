@@ -104,6 +104,70 @@
       "commit": "31160d0",
       "status": "held",
       "evidence": "nq_lab.py --surface on 1-minute NQ, 2015-2025."
+    },
+    {
+      "id": "exit-resolution-bias",
+      "claim": "The live engine books a stop only when the session CLOSES through it, at exactly the stop price. A bracket that triggers on the low gives 50.2% pass / 48.8% breach instead of 63.1% / 20.7%, and -$13.00/trade on 2023+ ES.",
+      "script": "stop_audit.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/stop-audit.md; 456 ES trades 2023+, 92 sessions (20.2%) traded through the stop and closed back above it."
+    },
+    {
+      "id": "tape-bias",
+      "claim": "On 658 NQ RTH sessions of 1-minute tape, the 1-minute sequence and the daily close engine agree on 78.1% of the same 278 trades; the daily engine says +$24.04/trade where the tape pays +$6.13.",
+      "script": "intraday_fill.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/intraday-fill.md; prior-session-low limit, 0.5 ATR narrowed to $250, 2R."
+    },
+    {
+      "id": "cushion-52",
+      "claim": "Lucid's 50% consistency add-on carries a cushion of about 2 percentage points ($650 at $1,250 and $1,560 at $3,000 in the firm's own examples), i.e. about $25 at this account's target. At $25 the exit ranking does not change: tp2 63.1% still beats tp3 60.3%. The ranking flips only at a $75 cushion.",
+      "script": "cushion.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/cushion.md and the Lucid help-centre consistency article."
+    },
+    {
+      "id": "sequential",
+      "claim": "An SPRT (alpha 5%, beta 20%) retires a dead leg after a median 63 trades and keeps a live one after 109, against 251 for the fixed-sample test; it wrongly retires a live edge 16.9% of the time.",
+      "script": "sequential.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/sequential.md; 2,000 paths resampling the leg's own 2023+ trades."
+    },
+    {
+      "id": "pooled-markets",
+      "claim": "The same rule on ES, NQ, GC and CL 2023+: fixed-effect +$18.40 (se $3.95), random-effects +$28.10 (z 2.39), I^2 87%. The effect is not ES-specific, but the markets disagree by more than noise.",
+      "script": "pooled.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/pooled.md; CL is the outlier at +$0.38."
+    },
+    {
+      "id": "slippage-breakeven",
+      "claim": "The live leg's 2023+ mean is zero at 14.4 ticks a side ($3.59 points) of extra slippage; at 4 ticks it still earns +$20.91/trade.",
+      "script": "slippage.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/slippage.md."
+    },
+    {
+      "id": "breach-from-here",
+      "claim": "From the balance on disk ($25,106.98, room $856): 79.7% pass / 20.1% breach if the close-resolved mean is true; 62.1% / 37.5% with the stop on the low; 43.3% / 56.2% at the NQ tape-calibrated mean of +$6.13.",
+      "script": "breach_from_here.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "desk/breach-from-here.md."
+    },
+    {
+      "id": "null-repaired",
+      "claim": "The drift null now runs without numpy: ES alpha +$29.15 (t 3.71), GC +$42.16 (t 5.14), NQ +$33.52 (t 1.59), CL +$6.46 (t 1.00).",
+      "script": "risknorm.py",
+      "commit": "d066aca",
+      "status": "held",
+      "evidence": "stdout of risknorm.py --null; the gate every shadow variant must clear."
     }
   ]
 }

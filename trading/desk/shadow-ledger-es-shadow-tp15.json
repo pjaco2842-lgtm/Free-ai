@@ -1,7 +1,7 @@
 {
   "created": "2026-12-06T09:58:58Z",
   "book": "es-shadow-tp15",
-  "last": "2026-12-03",
+  "last": "2026-12-04",
   "ledger": [
     {
       "date": "2023-01-03",
@@ -5917,9 +5917,22 @@
       "usd": -82.48,
       "result": "loss",
       "resolution": "proven"
+    },
+    {
+      "date": "2026-12-04",
+      "order": "buy limit 1 @ 7315.50",
+      "entry": 7315.5,
+      "micros": 1,
+      "side": "long",
+      "stop": 7265.5,
+      "target": 7390.5,
+      "risk": 250.0,
+      "usd": -143.73,
+      "result": "loss",
+      "resolution": "proven"
     }
   ],
-  "equity": 10202.1,
+  "equity": 10058.37,
   "peak_eod": 35202.1,
   "largest_day": 370.02,
   "passed": true,

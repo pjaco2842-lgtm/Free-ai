@@ -2272,3 +2272,131 @@ being invisible.
   between exits does not depend on it.
 - `claims.py` verifies that the evidence exists, not that it still computes to the same
   number; the reports under `desk/` are the recomputable part.
+
+---
+
+## 2026-12-07 (xxvi) — the exit side, priced: the daily engine was flattering the leg
+
+The last entry ended with a ranked list of follow-ups. All of them exist now, plus four the
+list did not have, and one of them changes what this desk should believe about its own
+numbers. Nothing about the traded book changed: one leg, one micro, 0.5 ATR narrowed to
+$250, 2R. What changed is the confidence attached to "63.1% pass, 20.7% breach".
+
+### What was built
+
+| # | tool | what it answers | the number |
+|---|---|---|---|
+| 1 | `stop_audit.py` | what the stop actually costs on the exit side | ES 2023+: close-resolved 63.1% pass / 20.7% breach; stop triggering on the session low **50.2% / 48.8%**; mean -$13.00/trade |
+| 2 | `intraday_fill.py` | the same rule on 1-minute tape, and the daily engine's bias | 658 NQ sessions, 278 trades: daily says +$24.04, the tape pays **+$6.13**; outcomes agree on 78.1% |
+| 3 | `intraday_fill.py --grid-only` | is any other stop/target geometry better on the tape | no: 0.5A is the best of 4 stops x 5 exits, and no geometry gets the account above 25% pass from a cold start |
+| 4 | `cushion.py` | what the firm's consistency cushion is worth | at the researched $25 the ranking does not change; it flips to tp3 only at $75 |
+| 5 | `breach_from_here.py` | pass and breach from the $856 of room on disk | 79.7% / 20.1% on the backtest mean, **43.3% / 56.2% at the tape-calibrated mean** |
+| 6 | `sequential.py` | a stopping rule that can decide inside a year | SPRT retires a dead leg in a median 63 trades, keeps a live one in 109, against 251 fixed |
+| 7 | `bar_guard.py` | refuse a bar that is not a finished session | the 2026-12-03 trap, as a check: 17:00 ET close + volume against the trailing median |
+| 8 | `desk_run.py` | one fail-closed daily sequence | preflight, settle, chain-verify, ticket-check, size, stopping rule, shadow; stops at the first dirty step |
+| 9 | `risknorm.py --null` | the shadow promotion gate, repaired | it imported numpy, which this environment does not have. Pure-stdlib now: ES alpha +$29.15 (t 3.71), GC +$42.16 (t 5.14), NQ +$33.52 (t 1.59), CL +$6.46 (t 1.00) |
+| 10 | `pooled.py` | is the effect ES-specific | four markets: fixed-effect +$18.40, random-effects **+$28.10 (z 2.39)**, I^2 87% |
+| 11 | `slippage.py` | how much slippage the leg survives | break-even at **14.4 ticks a side**; at 4 ticks it still makes +$20.91 |
+| 12 | `attr.py` | did the broker fill where the sheet said | waits on the owner's fill column; `--template` writes the 23 ledger rows |
+| 13 | `multiplicity.py` | a budget for shadow variants | count, p-values, Benjamini-Hochberg at 10%, Bonferroni |
+
+### The finding that matters
+
+The live engine resolves the exit on the **close**: a stop is booked only when the session
+closes through it, and it is booked at exactly the stop price. That is not a model of a
+resting OCO bracket. It is a model of a trader who decides at 16:00 whether to have been
+stopped out.
+
+Measured on the same 456 ES trades, 2023+:
+
+| reading | $/trade | pass% | breach% |
+|---|---:|---:|---:|
+| close decides (today) | +$30.91 | 63.1% | 20.7% |
+| stop triggers on the session low | +$17.91 | 50.2% | 48.8% |
+| stop held to the close (stress bound) | +$1.90 | 33.1% | 66.0% |
+
+92 of the 456 sessions (20.2%) traded through the stop intraday and closed back above it.
+The engine charges nothing for them; a real bracket pays. The dollars are $-13.00 a trade,
+which is 42% of the claimed edge.
+
+The 1-minute NQ tape settles which reading is right, because it shows the sequence. On 278
+trades over 658 sessions the daily engine and the tape agree 78.1% of the time, and where
+they disagree the daily engine is kind: **+$24.04 against +$6.13**. That is 74% of its own
+number. The tape is closer to the "stop on the low" column than to today's engine.
+
+Translated into the account: from the $856 of room actually on disk, pass is 79.7% if the
+backtest mean is true, 62.1% with the stop on the low, and **43.3%** at the tape-calibrated
+mean, with breach going 20.1% -> 37.5% -> 56.2%. The evaluation is closer to a coin flip
+than the book has been saying, and the 23-trade forward record (+$106.98) neither confirms
+nor refutes it.
+
+This is recorded as a measurement correction, not an execution fault: no rule was written
+wrong, the engine was simply reading the exit from the wrong place. The stopping rule still
+forbids an edge-based change before 266 trades, and this is not an edge-based change — it is
+a correction to the yardstick.
+
+### Two secondary findings
+
+**Wider stops are not the fix.** Priced on the tape with the $250 ceiling switched off, 0.5
+ATR is the best of the four stops tested (0.5/0.75/1.0/1.5) and every wider stop is
+negative at every target: the wider stop buys a worse entry-to-risk ratio and the target
+becomes unreachable. The $250 ceiling is doing more work than the note in the book claims —
+with it on, the same tape shows 33.3% pass for 0.5A/2R; with it off, 12.5%. It is the single
+most valuable rule on this book.
+
+**The consistency cushion is about $25, and it changes nothing.** Lucid's 50% add-on carries
+a cushion and the firm says it is a percentage of the day rather than a dollar amount. Their
+own two examples are 650/1250 and 1560/3000 — both exactly 52.0%. So the allowance is about
+2 points, $25 at this account's $1,250 target. At $25, tp2 stays at 63.1% and tp3 rises from
+56.5% to 60.3%: still behind. The ranking would flip to tp3 only at a $75 cushion, which the
+firm's own arithmetic rules out. That closes the exit question on the consistency axis: the
+2R target is not being held back by the add-on.
+
+### The research pass, and what it changed
+
+- **LucidFlex rules (help centre article 12945805 and the customization article).** The
+  add-on is "50% or less"; the base rule is 40%; consistency applies to the evaluation only,
+  and funded LucidFlex has none. The 25K evaluation page also gives the numbers this repo
+  already had: $1,250 target, $1,000 end-of-day trailing max loss, trail stops at $26,100,
+  locks at $25,100. New: the daily loss limit, if switched on at checkout, is **$600** on a
+  25K — tighter than nothing but looser than this desk's own $350 stand-down, so it cannot
+  bind first. Recorded in `account.json`; the checkout setting is the owner's to confirm.
+- **The overnight drift is fading.** The New York Fed's 2026 update finds the 2:00-3:00 a.m.
+  window — which carried most of the close-to-close return in the original 2021 study — flat
+  from 2021 through 2025 in ES, NQ and YM. A separate 11-year futures study still measures
+  NQ overnight at +4.3 bp/day and ES at +3.0 bp/day with wide intervals, so the desk's NQ
+  +$5.55/night is in the historical range and not a forward expectation. This is a second
+  independent reason not to add the drift as a second leg, on top of the correlation
+  argument already in (xxiv).
+- **Stop orders and daily bars.** The known bias is exactly the one measured above: a
+  backtest that fills a breached stop at the stop price, and that cannot see the sequence
+  inside a daily bar, over-counts targets and under-prices stops. Published work puts the
+  daily-bar ordering heuristic at about 81% correct against one-second paths, and puts ES
+  stop-order slippage floors in the low single points during fast moves. Both point the same
+  way this file did: the exit side, not the entry side, is where the daily record is soft.
+- **Sequential testing.** Wald's SPRT saves roughly half the observations of a fixed-sample
+  test at the same error rates; published comparisons put the saving at 47-63%. The
+  simulation here lands in that range for retirement (63 trades against 251) and is slower
+  for keeping a live edge (109), which is the correct asymmetry for a desk that would rather
+  keep a marginal leg than cut a real one.
+
+### What is now automated, and what still is not
+
+`desk_run.py` runs the whole close in order and exits 1 at the first failure, which is the
+guard the 2026-12-03 incident wanted. `bar_guard.py` refuses a bar whose session has not
+closed at 17:00 ET or whose volume is under 35% of its trailing median. The chain still
+verifies 23 rows.
+
+Not automated, and waiting on the owner: `attr.py` needs the broker's fill prices. That is
+the only way to close the gap between the tape-calibrated mean and the desk's own fills, and
+it is now a template with the 23 order sheets already filled in.
+
+### Limits
+
+- The tape evidence is NQ, not ES. The mechanism transfers; the level of edge does not.
+- The 1-minute file ends 2025-07-24, so the tape sample is 2023-01 to 2025-07, 658 sessions.
+  It cannot see the 2026 regime at all.
+- The tape books a stop-first rule inside a minute. At 1-minute resolution that is a small
+  effect (a stop and a 2R target are hundreds of points apart), but it is pessimistic.
+- The cushion is inferred from two published examples, both 52.0%. A third point could
+  change the constant; it cannot change the direction of the exit ranking at $25.

@@ -22,6 +22,7 @@ Ticket: **BUY LIMIT 1 MES @ 7278.25**, stop 7228.25, target 7378.25, risk $250, 
 | daily stand-down configured | PASS | $350 |
 | session lock is on | PASS | $400 |
 | ticket is for the next session | PASS | 2026-12-07 after bar 2026-12-04 |
+| account.json describes the live book | PASS | book_file desk/live-book.json |
 
 **All checks pass.**
 
