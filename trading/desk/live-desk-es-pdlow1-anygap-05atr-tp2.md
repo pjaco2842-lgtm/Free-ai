@@ -6,15 +6,15 @@ Book `es-pdlow1-anygap-05atr-tp2` — 1 micro, ES=F, limit_low-1, gap:any, long 
 
 ## Next session
 
-**BUY LIMIT 1 MES @ 6990.50** — for the session of 2026-12-14 (levels from the completed bar 2026-12-11).
+**BUY LIMIT 1 MES @ 7058.75** — for the session of 2026-12-16 (levels from the completed bar 2026-12-15).
 
 | field | value |
 |---|---|
-| entry (buy limit) | **6990.50** |
+| entry (buy limit) | **7058.75** |
 | condition | no gap condition |
-| distance from last close | 7068.75 → -1.11% |
-| stop | **6940.50** (0.5 × ATR, narrowed to the $250 fixed ceiling, ATR 154.25) |
-| target | **7090.50** (2.0R) |
+| distance from last close | 7095.25 → -0.51% |
+| stop | **7008.75** (0.5 × ATR, narrowed to the $250 fixed ceiling, ATR 137.05) |
+| target | **7158.75** (2.0R) |
 | risk if stopped | **$250** = 25% of the $1000 buffer |
 | risk cap | $300 — inside the cap |
 | buffer left after one stop | $750 |
@@ -23,11 +23,11 @@ If the market gaps below the level, the limit fills at the open (better price); 
 
 ## Account
 
-- balance **$25,038.31** (+38.31 of the $1,250 target, 3%)
-- end-of-day floor $24,250.71 — room $788
-- this leg's best day $478 = 1248% of its profit (limit 50%; the rule is measured on the whole account)
-- eligible at 50% only once profit reaches **$956** (best day $478 ÷ 0.50) — $918 more, unless a smaller best day is booked
-- status: **running**, 27 settled trades
+- balance **$25,039.58** (+39.58 of the $1,250 target, 3%)
+- end-of-day floor $24,250.71 — room $789
+- this leg's best day $478 = 1208% of its profit (limit 50%; the rule is measured on the whole account)
+- eligible at 50% only once profit reaches **$956** (best day $478 ÷ 0.50) — $916 more, unless a smaller best day is booked
+- status: **running**, 28 settled trades
 - risk cap $300/trade, and a fixed $250 stop ceiling that narrows the stop instead of skipping the trade: 6 signals skipped, not resized
 - session lock $400: 0 orders stood down once the day had banked
 
@@ -62,8 +62,9 @@ If the market gaps below the level, the limit fills at the open (better price); 
 | 2026-12-09 | — | $+255.02 | $+122.02 |
 | 2026-12-10 | — | $-254.98 | $-132.96 |
 | 2026-12-11 | — | $+171.27 | $+38.31 |
+| 2026-12-14 | — | $+1.27 | $+39.58 |
 
-- best session $+477.97, average $+1.42/session
+- best session $+477.97, average $+1.41/session
 - your rubric: **rework it** (>= $500 keep, >= $200 a day keep and tweak, below that rework)
 - stand-down at -$350/session: not hit
 
@@ -98,5 +99,6 @@ If the market gaps below the level, the limit fills at the open (better price); 
 | 2026-12-09 | 7212.25 | 7162.25 | 7312.25 | $250 | win | $+255.02 |
 | 2026-12-10 | 7136.50 | 7086.50 | 7236.50 | $250 | loss | $-254.98 |
 | 2026-12-11 | 7033.50 | 6983.50 | 7133.50 | $250 | win | $+171.27 |
+| 2026-12-14 | 6990.50 | 6940.50 | 7090.50 | $250 | win | $+1.27 |
 
-27 trades, 52% win, $+1.42/trade. Break-even on this book is 33.3% — below that, more trades lose money.
+28 trades, 54% win, $+1.41/trade. Break-even on this book is 33.3% — below that, more trades lose money.
