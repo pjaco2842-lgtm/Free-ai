@@ -1,7 +1,7 @@
 {
   "created": "2026-11-01T08:22:57Z",
   "book": "es-pdlow1-anygap-05atr-tp2",
-  "last": "2026-12-15",
+  "last": "2026-12-16",
   "ledger": [
     {
       "date": "2026-09-16",
@@ -362,9 +362,22 @@
       "usd": -254.98,
       "result": "loss",
       "resolution": "proven"
+    },
+    {
+      "date": "2026-12-16",
+      "order": "buy limit 1 @ 6896.75",
+      "entry": 6896.75,
+      "micros": 1,
+      "side": "long",
+      "stop": 6846.75,
+      "target": 6996.75,
+      "risk": 250.0,
+      "usd": 372.52,
+      "result": "win",
+      "resolution": "proven"
     }
   ],
-  "equity": -215.4,
+  "equity": 157.12,
   "peak_eod": 25250.71,
   "largest_day": 477.97,
   "passed": false,
