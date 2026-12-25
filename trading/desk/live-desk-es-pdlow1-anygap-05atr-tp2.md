@@ -13,7 +13,7 @@ Book `es-pdlow1-anygap-05atr-tp2` — 1 micro, ES=F, limit_low-1, gap:any, long 
 | entry (buy limit) | **7440.00** |
 | condition | no gap condition |
 | distance from last close | 7494.25 → -0.72% |
-| stop | **7390.00** (0.5 × ATR, narrowed to the $250 fixed ceiling, ATR 141.55) |
+| stop | **7390.00** (0.5 × ATR, narrowed to the $250 fixed ceiling, ATR 141.57) |
 | target | **7540.00** (2.0R) |
 | risk if stopped | **$250** = 25% of the $1000 buffer |
 | risk cap | $300 — inside the cap |
