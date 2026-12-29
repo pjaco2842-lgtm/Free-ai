@@ -6,15 +6,15 @@ Book `es-pdlow1-anygap-05atr-tp2` — 1 micro, ES=F, limit_low-1, gap:any, long 
 
 ## Next session
 
-**BUY LIMIT 1 MES @ 7441.25** — for the session of 2026-12-29 (levels from the completed bar 2026-12-28).
+**BUY LIMIT 1 MES @ 7438.00** — for the session of 2026-12-30 (levels from the completed bar 2026-12-29).
 
 | field | value |
 |---|---|
-| entry (buy limit) | **7441.25** |
+| entry (buy limit) | **7438.00** |
 | condition | no gap condition |
-| distance from last close | 7482.00 → -0.54% |
-| stop | **7391.25** (0.5 × ATR, narrowed to the $250 fixed ceiling, ATR 136.95) |
-| target | **7541.25** (2.0R) |
+| distance from last close | 7445.75 → -0.10% |
+| stop | **7388.00** (0.5 × ATR, narrowed to the $250 fixed ceiling, ATR 135.88) |
+| target | **7538.00** (2.0R) |
 | risk if stopped | **$250** = 25% of the $1000 buffer |
 | risk cap | $300 — inside the cap |
 | buffer left after one stop | $750 |
